@@ -1,0 +1,75 @@
+CREATE TABLE users (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(100) NOT NULL,
+  display_name VARCHAR(80) NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE cars (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(140) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  series VARCHAR(40) NOT NULL,
+  variant VARCHAR(80) NOT NULL,
+  model_year INT NOT NULL,
+  fuel_type VARCHAR(20) NOT NULL,
+  body_style VARCHAR(40) NOT NULL,
+  base_price INT NOT NULL,
+  power_hp INT NOT NULL,
+  torque_nm INT NOT NULL,
+  zero_to_hundred DOUBLE NOT NULL,
+  top_speed_kmh INT NOT NULL,
+  drivetrain VARCHAR(20) NOT NULL,
+  transmission VARCHAR(60) NOT NULL,
+  seats INT NOT NULL,
+  range_km INT NULL,
+  tagline VARCHAR(200) NULL,
+  description TEXT NULL,
+  accent_color VARCHAR(20) NULL,
+  image_url VARCHAR(500) NULL,
+  featured BOOLEAN NOT NULL DEFAULT FALSE,
+  INDEX idx_cars_series (series),
+  INDEX idx_cars_fuel (fuel_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE favorites (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  car_id BIGINT NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE KEY uq_favorites_user_car (user_id, car_id),
+  CONSTRAINT fk_fav_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_fav_car FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE config_options (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  option_type VARCHAR(20) NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  price_delta INT NOT NULL DEFAULT 0,
+  swatch VARCHAR(20) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE test_drive_requests (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NULL,
+  car_id BIGINT NOT NULL,
+  full_name VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  phone VARCHAR(30) NULL,
+  preferred_date DATE NOT NULL,
+  message VARCHAR(1000) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  CONSTRAINT fk_td_car FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE,
+  CONSTRAINT fk_td_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE history_events (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  event_year INT NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  description VARCHAR(600) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

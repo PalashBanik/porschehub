@@ -1,0 +1,1 @@
+UPDATE cars SET image_url = '/cars/taycan-turbo-s.jpg' WHERE slug = 'taycan-turbo-s';
